@@ -10,6 +10,9 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,6 +21,11 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.transaction.annotation.Transactional;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.AfterEach;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.authority.SimpleGrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 
 import com.auca.school_management_system.entity.Classroom;
@@ -33,6 +41,8 @@ import com.auca.school_management_system.repository.GradeRepository;
 import com.auca.school_management_system.repository.StudentRepository;
 import com.auca.school_management_system.repository.SubjectRepository;
 import com.auca.school_management_system.repository.TeacherRepository;
+import com.auca.school_management_system.security.UserPrincipal;
+import com.auca.school_management_system.entity.UserRole;
 
 @SpringBootTest(properties = {
 		"spring.datasource.url=jdbc:h2:mem:school-management-system-api-test;DB_CLOSE_DELAY=-1",
@@ -41,9 +51,21 @@ import com.auca.school_management_system.repository.TeacherRepository;
 		"spring.datasource.password=",
 		"spring.jpa.hibernate.ddl-auto=create-drop"
 })
-@AutoConfigureMockMvc
+@AutoConfigureMockMvc(addFilters = false)
 @Transactional
 class SchoolManagementSystemApiTests {
+
+	@BeforeEach
+	void establishAdminPrincipalForLegacyControllerTests() {
+		var principal = new UserPrincipal(UUID.randomUUID(), "test-admin", UserRole.ADMIN, null, null);
+		SecurityContextHolder.getContext().setAuthentication(new UsernamePasswordAuthenticationToken(
+				principal, null, List.of(new SimpleGrantedAuthority("ROLE_ADMIN"))));
+	}
+
+	@AfterEach
+	void clearTestAuthentication() {
+		SecurityContextHolder.clearContext();
+	}
 
 	@Autowired
 	private MockMvc mockMvc;
@@ -71,6 +93,9 @@ class SchoolManagementSystemApiTests {
 		Classroom occupied = new Classroom();
 		occupied.setRoomNumber(1);
 		occupied.setName("Room 1");
+		occupied.setBookingDate(LocalDate.now().plusDays(1));
+		occupied.setStartTime(LocalTime.of(8, 0));
+		occupied.setEndTime(LocalTime.of(9, 0));
 		classroomRepository.save(occupied);
 
 		Classroom free = new Classroom();
@@ -186,6 +211,15 @@ class SchoolManagementSystemApiTests {
 						.content(pastRequest))
 				.andExpect(status().isBadRequest())
 				.andExpect(content().string("Exam date cannot be in the past"));
+
+		String missingOfferingId = futureRequest.replace(
+				"\"student\":",
+				"\"courseOffering\": {},\n  \"student\":");
+		mockMvc.perform(post("/api/exams/save")
+					.contentType(MediaType.APPLICATION_JSON)
+					.content(missingOfferingId))
+			.andExpect(status().isBadRequest())
+			.andExpect(content().string("The course timetable entry needs an id"));
 	}
 
 	@Test

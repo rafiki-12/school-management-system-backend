@@ -2,6 +2,7 @@
 package com.auca.school_management_system.entity;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.UUID;
 
 import jakarta.persistence.Entity;
@@ -36,6 +37,13 @@ public class Exam {
     @ManyToOne
     @JoinColumn(name = "teacher_id")
     private Teacher teacher;
+
+    @ManyToOne
+    @JoinColumn(name = "course_offering_id")
+    private CourseOffering courseOffering;
+
+    private LocalTime startTime;
+    private LocalTime endTime;
 
     public Exam() {
     }
@@ -87,4 +95,11 @@ public class Exam {
     public void setTeacher(Teacher teacher) {
         this.teacher = teacher;
     }
+
+    public CourseOffering getCourseOffering() { return courseOffering; }
+    public void setCourseOffering(CourseOffering courseOffering) { this.courseOffering = courseOffering; }
+    public LocalTime getStartTime() { return startTime; }
+    public void setStartTime(LocalTime startTime) { this.startTime = startTime; }
+    public LocalTime getEndTime() { return endTime; }
+    public void setEndTime(LocalTime endTime) { this.endTime = endTime; }
 }

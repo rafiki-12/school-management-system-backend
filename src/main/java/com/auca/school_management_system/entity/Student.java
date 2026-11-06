@@ -8,6 +8,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.JoinColumn;
 
 @Entity
 @Table(name = "student")
@@ -24,6 +26,14 @@ public class Student {
     private String regNumber;
 
     private String guardianPhone;
+
+    @ManyToOne
+    @JoinColumn(name = "classroom_id")
+    private Classroom classroom;
+
+    @ManyToOne
+    @JoinColumn(name = "student_group_id")
+    private StudentGroup group;
 
     public Student() {
     }
@@ -67,4 +77,16 @@ public class Student {
     public void setGuardianPhone(String guardianPhone) {
         this.guardianPhone = guardianPhone;
     }
+
+    public Classroom getClassroom() {
+        return classroom;
+    }
+
+    public void setClassroom(Classroom classroom) {
+        this.classroom = classroom;
+    }
+
+    public StudentGroup getGroup() { return group; }
+
+    public void setGroup(StudentGroup group) { this.group = group; }
 }

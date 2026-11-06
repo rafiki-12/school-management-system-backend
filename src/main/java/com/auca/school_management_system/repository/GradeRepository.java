@@ -18,5 +18,23 @@ public interface GradeRepository extends JpaRepository<Grade, UUID> {
             """)
     List<Grade> findByStudentRegNumber(@Param("regNumber") String regNumber);
 
+    @Query("""
+            select g from Grade g
+            where g.exam.student.regNumber = :regNumber
+              and g.exam.teacher.id = :teacherId
+            order by g.gradedDate desc
+            """)
+    List<Grade> findByStudentRegNumberAndTeacherId(
+            @Param("regNumber") String regNumber, @Param("teacherId") UUID teacherId);
+
+    List<Grade> findByExamStudentIdOrderByGradedDateDesc(UUID studentId);
+
+    List<Grade> findAllByOrderByGradedDateDesc();
+
+    List<Grade> findByExamTeacherIdOrderByGradedDateDesc(UUID teacherId);
+
+    @Query("select g from Grade g where g.id = :id and g.exam.teacher.id = :teacherId")
+    java.util.Optional<Grade> findByIdAndTeacherId(@Param("id") UUID id, @Param("teacherId") UUID teacherId);
+
     boolean existsByExamId(UUID examId);
 }

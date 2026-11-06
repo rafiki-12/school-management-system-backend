@@ -14,9 +14,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import com.auca.school_management_system.entity.Student;
 import com.auca.school_management_system.service.StudentService;
+import com.auca.school_management_system.security.UserPrincipal;
+import com.auca.school_management_system.entity.UserRole;
 
 @RestController
 @RequestMapping("/api/students")
@@ -36,6 +39,17 @@ public class StudentController {
     @GetMapping("/all")
     public List<Student> findAll() {
         return studentService.findAll();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> me(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal.studentId() == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("This account is not linked to a student");
+        }
+        return studentService.findById(principal.studentId())
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("The student record for this account does not exist"));
     }
 
     @GetMapping("/{id}")
@@ -76,7 +90,13 @@ public class StudentController {
     }
 
     @GetMapping("/of-teacher/{teacherId}")
-    public ResponseEntity<?> findByTeacher(@PathVariable UUID teacherId) {
+    public ResponseEntity<?> findByTeacher(@PathVariable UUID teacherId,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal.role() == UserRole.TEACHER
+                && (principal.teacherId() == null || !principal.teacherId().equals(teacherId))) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Teachers can view students assigned to their own exams only");
+        }
         var result = studentService.findByTeacher(teacherId);
         if (result.isPresent()) {
             return ResponseEntity.ok(result.get());

@@ -5,6 +5,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.auca.school_management_system.entity.Subject;
 import com.auca.school_management_system.repository.SubjectRepository;
@@ -38,10 +39,12 @@ public class SubjectService {
         });
     }
 
+    @Transactional
     public String delete(UUID id) {
         if (!subjectRepository.existsById(id)) {
             return "The subject with that id does not exist";
         }
+        subjectRepository.deleteTeacherAssignments(id);
         subjectRepository.deleteById(id);
         return "Subject deleted successfully";
     }

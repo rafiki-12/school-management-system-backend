@@ -15,9 +15,11 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 import com.auca.school_management_system.entity.Teacher;
 import com.auca.school_management_system.service.TeacherService;
+import com.auca.school_management_system.security.UserPrincipal;
 
 @RestController
 @RequestMapping("/api/teachers")
@@ -42,6 +44,17 @@ public class TeacherController {
     @GetMapping("/all")
     public List<Teacher> findAll() {
         return teacherService.findAll();
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<?> me(@AuthenticationPrincipal UserPrincipal principal) {
+        if (principal.teacherId() == null) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body("This account is not linked to a teacher");
+        }
+        return teacherService.findById(principal.teacherId())
+                .<ResponseEntity<?>>map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body("The teacher record for this account does not exist"));
     }
 
     @GetMapping("/{id}")
