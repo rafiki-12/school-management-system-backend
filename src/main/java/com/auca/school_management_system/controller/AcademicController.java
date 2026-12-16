@@ -35,7 +35,9 @@ public class AcademicController {
     }
 
     @GetMapping("/groups")
-    public List<StudentGroup> groups() { return academic.listGroups(); }
+    public List<StudentGroup> groups(@AuthenticationPrincipal UserPrincipal principal) {
+        return academic.listGroupsFor(principal);
+    }
 
     @PostMapping("/groups")
     public ResponseEntity<StudentGroup> createGroup(@RequestBody AcademicRequests.Group request) {
@@ -43,7 +45,9 @@ public class AcademicController {
     }
 
     @GetMapping("/offerings")
-    public List<CourseOffering> offerings() { return academic.listOfferings(); }
+    public List<CourseOffering> offerings(@AuthenticationPrincipal UserPrincipal principal) {
+        return academic.listOfferingsFor(principal);
+    }
 
     @PostMapping("/offerings")
     public ResponseEntity<CourseOffering> createOffering(@RequestBody AcademicRequests.Offering request) {
@@ -51,7 +55,9 @@ public class AcademicController {
     }
 
     @GetMapping("/assignments")
-    public List<Assignment> assignments() { return academic.listAssignments(); }
+    public List<Assignment> assignments(@AuthenticationPrincipal UserPrincipal principal) {
+        return academic.listAssignmentsFor(principal);
+    }
 
     @PostMapping("/assignments")
     public ResponseEntity<Assignment> createAssignment(@RequestBody AcademicRequests.Assignment request) {

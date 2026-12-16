@@ -53,7 +53,12 @@ public class StudentController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<?> findById(@PathVariable UUID id) {
+    public ResponseEntity<?> findById(@PathVariable UUID id,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT && !principal.studentId().equals(id)) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                    .body("Students can only view their own profile");
+        }
         var result = studentService.findById(id);
         if (result.isPresent()) {
             return ResponseEntity.ok(result.get());

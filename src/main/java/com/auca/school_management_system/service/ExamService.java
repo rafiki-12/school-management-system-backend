@@ -105,11 +105,17 @@ public class ExamService {
     }
 
     public List<Exam> findAll(UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            return examRepository.findByStudentIdOrderByExamDateAsc(principal.studentId());
+        }
         return principal.role() == UserRole.ADMIN ? examRepository.findAll()
                 : examRepository.findByTeacherIdOrderByExamDateAsc(principal.teacherId());
     }
 
     public Optional<Exam> findById(UUID id, UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            return examRepository.findByIdAndStudentId(id, principal.studentId());
+        }
         return principal.role() == UserRole.ADMIN ? examRepository.findById(id)
                 : examRepository.findByIdAndTeacherId(id, principal.teacherId());
     }
@@ -180,11 +186,18 @@ public class ExamService {
     }
 
     public List<Exam> findByStatus(ExamStatus status, UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            return examRepository.findByStudentIdAndStatusOrderByExamDateAsc(principal.studentId(), status);
+        }
         return principal.role() == UserRole.ADMIN ? examRepository.findByStatusOrderByExamDateAsc(status)
                 : examRepository.findByTeacherIdAndStatusOrderByExamDateAsc(principal.teacherId(), status);
     }
 
     public List<Exam> findBetween(LocalDate start, LocalDate end, UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            return examRepository.findByStudentIdAndExamDateBetweenOrderByExamDateAsc(
+                    principal.studentId(), start, end);
+        }
         return principal.role() == UserRole.ADMIN ? examRepository.findByExamDateBetweenOrderByExamDateAsc(start, end)
                 : examRepository.findByTeacherIdAndExamDateBetweenOrderByExamDateAsc(
                         principal.teacherId(), start, end);
@@ -212,6 +225,16 @@ public class ExamService {
     }
 
     public List<Object[]> countByStatus(UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            List<Object[]> counts = new ArrayList<>();
+            for (ExamStatus status : ExamStatus.values()) {
+                long count = examRepository.countByStudentIdAndStatus(principal.studentId(), status);
+                if (count > 0) {
+                    counts.add(new Object[] {status, count});
+                }
+            }
+            return counts;
+        }
         if (principal.role() == UserRole.ADMIN) {
             return examRepository.countExamsByStatus();
         }
@@ -238,6 +261,9 @@ public class ExamService {
     }
 
     public Page<Exam> findPage(Pageable pageable, UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            return examRepository.findByStudentId(principal.studentId(), pageable);
+        }
         return principal.role() == UserRole.ADMIN ? examRepository.findAll(pageable)
                 : examRepository.findByTeacherId(principal.teacherId(), pageable);
     }

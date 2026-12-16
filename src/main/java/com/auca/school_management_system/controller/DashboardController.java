@@ -7,6 +7,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.auca.school_management_system.service.DashboardService;
+import com.auca.school_management_system.security.UserPrincipal;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 
 @RestController
 @RequestMapping("/api/dashboard")
@@ -19,7 +21,7 @@ public class DashboardController {
     }
 
     @GetMapping("/summary")
-    public Map<String, Long> summary() {
-        return dashboardService.summary();
+    public Map<String, Long> summary(@AuthenticationPrincipal UserPrincipal principal) {
+        return dashboardService.summary(principal);
     }
 }

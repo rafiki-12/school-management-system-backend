@@ -41,6 +41,15 @@ public class AttendanceService {
 
     @Transactional(readOnly = true)
     public List<AttendanceView> findForStaff(LocalDate requestedDate, UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            List<AttendanceView> records = findForStudent(principal);
+            if (requestedDate != null) {
+                records = records.stream()
+                        .filter(view -> view.attendanceDate().equals(requestedDate))
+                        .toList();
+            }
+            return records;
+        }
         LocalDate date = requestedDate == null ? LocalDate.now() : requestedDate;
         List<AttendanceRecord> records;
         if (principal.role() == UserRole.ADMIN) {

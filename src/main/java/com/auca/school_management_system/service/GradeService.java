@@ -11,8 +11,11 @@ import org.springframework.transaction.annotation.Transactional;
 import com.auca.school_management_system.entity.Exam;
 import com.auca.school_management_system.entity.ExamStatus;
 import com.auca.school_management_system.entity.Grade;
+import com.auca.school_management_system.entity.Student;
+import com.auca.school_management_system.repository.StudentRepository;
 import com.auca.school_management_system.repository.ExamRepository;
 import com.auca.school_management_system.repository.GradeRepository;
+import com.auca.school_management_system.repository.StudentRepository;
 import com.auca.school_management_system.entity.UserRole;
 import com.auca.school_management_system.security.UserPrincipal;
 import org.springframework.http.HttpStatus;
@@ -23,10 +26,13 @@ public class GradeService {
 
     private final GradeRepository gradeRepository;
     private final ExamRepository examRepository;
+    private final StudentRepository students;
 
-    public GradeService(GradeRepository gradeRepository, ExamRepository examRepository) {
+    public GradeService(GradeRepository gradeRepository, ExamRepository examRepository,
+            StudentRepository students) {
         this.gradeRepository = gradeRepository;
         this.examRepository = examRepository;
+        this.students = students;
     }
 
     @Transactional
@@ -51,6 +57,16 @@ public class GradeService {
     }
 
     public List<Grade> findByStudent(String regNumber, UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            Student student = students.findById(principal.studentId())
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND,
+                            "This account is not linked to a student"));
+            if (!student.getRegNumber().equals(regNumber)) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Students can only view their own grades");
+            }
+            return gradeRepository.findByStudentRegNumber(regNumber);
+        }
         if (principal.role() == UserRole.TEACHER) {
             return gradeRepository.findByStudentRegNumberAndTeacherId(regNumber, principal.teacherId());
         }
@@ -65,6 +81,9 @@ public class GradeService {
     }
 
     public List<Grade> findAll(UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            return gradeRepository.findByExamStudentIdOrderByGradedDateDesc(principal.studentId());
+        }
         return principal.role() == UserRole.ADMIN ? gradeRepository.findAllByOrderByGradedDateDesc()
                 : gradeRepository.findByExamTeacherIdOrderByGradedDateDesc(principal.teacherId());
     }

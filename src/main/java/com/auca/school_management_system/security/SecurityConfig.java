@@ -60,12 +60,31 @@ public class SecurityConfig {
                                 .hasRole("STUDENT")
                         .requestMatchers(org.springframework.http.HttpMethod.GET,
                                 "/api/academic/offerings", "/api/academic/groups",
+                                "/api/academic/assignments")
+                                .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET,
                                 "/api/subjects/all", "/api/classrooms/all", "/api/classrooms/free")
                                 .hasAnyRole("ADMIN", "TEACHER")
                         .requestMatchers("/api/academic/**").hasRole("ADMIN")
                         .requestMatchers("/api/exams/me").hasRole("STUDENT")
                         .requestMatchers("/api/students/me", "/api/grades/me")
                                 .hasRole("STUDENT")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/dashboard/summary")
+                                .hasAnyRole("ADMIN", "STUDENT")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET,
+                                "/api/academic/offerings", "/api/academic/groups", "/api/academic/assignments")
+                                .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET,
+                                "/api/exams/all", "/api/exams/by-status", "/api/exams/between",
+                                "/api/exams/stats/by-status", "/api/exams/page", "/api/exams/{id}")
+                                .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET,
+                                "/api/grades/all", "/api/grades/student/{regNumber}")
+                                .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/attendance")
+                                .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/students/{id}")
+                                .hasAnyRole("ADMIN", "STUDENT")
                         .requestMatchers("/api/attendance/me")
                                 .hasAnyRole("STUDENT", "TEACHER", "ADMIN")
                         .requestMatchers("/api/teachers/me").hasRole("TEACHER")

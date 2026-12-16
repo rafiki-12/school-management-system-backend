@@ -23,6 +23,17 @@ public interface ExamRepository extends JpaRepository<Exam, UUID> {
 
     List<Exam> findByStudentIdOrderByExamDateAsc(UUID studentId);
 
+    java.util.Optional<Exam> findByIdAndStudentId(UUID id, UUID studentId);
+
+    List<Exam> findByStudentIdAndStatusOrderByExamDateAsc(UUID studentId, ExamStatus status);
+
+    List<Exam> findByStudentIdAndExamDateBetweenOrderByExamDateAsc(
+            UUID studentId, LocalDate start, LocalDate end);
+
+    Page<Exam> findByStudentId(UUID studentId, Pageable pageable);
+
+    long countByStudentIdAndStatus(UUID studentId, ExamStatus status);
+
     List<Exam> findByTeacherIdAndStatusOrderByExamDateAsc(UUID teacherId, ExamStatus status);
 
     List<Exam> findByTeacherIdAndExamDateBetweenOrderByExamDateAsc(

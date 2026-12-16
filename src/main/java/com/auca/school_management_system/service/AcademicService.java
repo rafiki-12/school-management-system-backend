@@ -18,6 +18,7 @@ import com.auca.school_management_system.entity.AssignmentSubmission;
 import com.auca.school_management_system.entity.CourseOffering;
 import com.auca.school_management_system.entity.Student;
 import com.auca.school_management_system.entity.StudentGroup;
+import com.auca.school_management_system.entity.UserRole;
 import com.auca.school_management_system.repository.AssignmentRepository;
 import com.auca.school_management_system.repository.AssignmentSubmissionRepository;
 import com.auca.school_management_system.repository.AttendanceRepository;
@@ -66,6 +67,15 @@ public class AcademicService {
     @Transactional(readOnly = true)
     public List<StudentGroup> listGroups() { return groups.findAll(); }
 
+    @Transactional(readOnly = true)
+    public List<StudentGroup> listGroupsFor(UserPrincipal principal) {
+        if (principal.role() != UserRole.STUDENT) {
+            return listGroups();
+        }
+        UUID groupId = studentGroupId(principal.studentId());
+        return groupId == null ? List.of() : groups.findAllById(List.of(groupId));
+    }
+
     @Transactional
     public StudentGroup createGroup(AcademicRequests.Group request) {
         String name = required(request.name(), "Group name is required");
@@ -81,6 +91,15 @@ public class AcademicService {
 
     @Transactional(readOnly = true)
     public List<CourseOffering> listOfferings() { return offerings.findAll(); }
+
+    @Transactional(readOnly = true)
+    public List<CourseOffering> listOfferingsFor(UserPrincipal principal) {
+        if (principal.role() != UserRole.STUDENT) {
+            return listOfferings();
+        }
+        UUID groupId = studentGroupId(principal.studentId());
+        return groupId == null ? List.of() : offerings.findByStudentGroupId(groupId);
+    }
 
     @Transactional
     public CourseOffering createOffering(AcademicRequests.Offering request) {
@@ -116,6 +135,22 @@ public class AcademicService {
 
     @Transactional(readOnly = true)
     public List<Assignment> listAssignments() { return assignments.findAll(); }
+
+    @Transactional(readOnly = true)
+    public List<Assignment> listAssignmentsFor(UserPrincipal principal) {
+        if (principal.role() != UserRole.STUDENT) {
+            return listAssignments();
+        }
+        UUID groupId = studentGroupId(principal.studentId());
+        return groupId == null ? List.of() : assignments.findForGroup(groupId);
+    }
+
+    private UUID studentGroupId(UUID studentId) {
+        if (studentId == null) {
+            return null;
+        }
+        return students.findById(studentId).map(Student::getGroup).map(group -> group.getId()).orElse(null);
+    }
 
     @Transactional
     public Assignment createAssignment(AcademicRequests.Assignment request) {
