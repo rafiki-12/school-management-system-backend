@@ -16,7 +16,6 @@ import com.auca.school_management_system.dto.LoginResponse;
 import com.auca.school_management_system.dto.UserView;
 import com.auca.school_management_system.entity.UserAccount;
 import com.auca.school_management_system.repository.UserAccountRepository;
-import com.auca.school_management_system.security.SessionTokenService;
 import com.auca.school_management_system.security.UserPrincipal;
 import com.auca.school_management_system.service.AuthService;
 
@@ -27,16 +26,10 @@ import jakarta.validation.Valid;
 public class AuthController {
     private final AuthService authService;
     private final UserAccountRepository users;
-    private final SessionTokenService tokens;
-    private final com.auca.school_management_system.repository.AuthSessionRepository sessions;
 
-    public AuthController(AuthService authService, UserAccountRepository users,
-            SessionTokenService tokens,
-            com.auca.school_management_system.repository.AuthSessionRepository sessions) {
+    public AuthController(AuthService authService, UserAccountRepository users) {
         this.authService = authService;
         this.users = users;
-        this.tokens = tokens;
-        this.sessions = sessions;
     }
 
     @PostMapping("/bootstrap-admin")
@@ -57,8 +50,7 @@ public class AuthController {
 
     @PostMapping("/logout")
     public ResponseEntity<Void> logout(@RequestHeader(HttpHeaders.AUTHORIZATION) String authorization) {
-        String token = authorization.substring("Bearer ".length()).trim();
-        sessions.deleteByTokenHash(tokens.hash(token));
+        authService.logout(authorization);
         return ResponseEntity.noContent().build();
     }
 }

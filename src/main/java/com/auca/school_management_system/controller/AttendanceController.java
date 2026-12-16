@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.auca.school_management_system.dto.AttendanceRequest;
 import com.auca.school_management_system.dto.AttendanceView;
+import com.auca.school_management_system.entity.UserRole;
 import com.auca.school_management_system.security.UserPrincipal;
 import com.auca.school_management_system.service.AttendanceService;
 
@@ -42,8 +43,13 @@ public class AttendanceController {
     }
 
     @GetMapping("/me")
-    public List<AttendanceView> findForStudent(@AuthenticationPrincipal UserPrincipal principal) {
-        return attendance.findForStudent(principal);
+    public List<AttendanceView> findMine(
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
+            @AuthenticationPrincipal UserPrincipal principal) {
+        if (principal.role() == UserRole.STUDENT) {
+            return attendance.findForStudent(principal);
+        }
+        return attendance.findForStaff(date, principal);
     }
 
     @PostMapping

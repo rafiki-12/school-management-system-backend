@@ -76,7 +76,14 @@ public class StudentService {
         if (!teacherRepository.existsById(teacherId)) {
             return Optional.empty();
         }
-        return Optional.of(studentRepository.findDistinctByExamTeacherId(teacherId));
+        java.util.LinkedHashMap<UUID, Student> students = new java.util.LinkedHashMap<>();
+        for (Student student : studentRepository.findDistinctByExamTeacherId(teacherId)) {
+            students.put(student.getId(), student);
+        }
+        for (Student student : studentRepository.findDistinctByCourseOfferingTeacherId(teacherId)) {
+            students.put(student.getId(), student);
+        }
+        return Optional.of(List.copyOf(students.values()));
     }
 
     private void resolveClassroom(Student student) {

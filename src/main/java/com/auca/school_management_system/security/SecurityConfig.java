@@ -58,10 +58,16 @@ public class SecurityConfig {
                         .requestMatchers("/api/users/**").hasRole("ADMIN")
                         .requestMatchers("/api/academic/me", "/api/academic/assignments/*/completion")
                                 .hasRole("STUDENT")
+                        .requestMatchers(org.springframework.http.HttpMethod.GET,
+                                "/api/academic/offerings", "/api/academic/groups",
+                                "/api/subjects/all", "/api/classrooms/all", "/api/classrooms/free")
+                                .hasAnyRole("ADMIN", "TEACHER")
                         .requestMatchers("/api/academic/**").hasRole("ADMIN")
                         .requestMatchers("/api/exams/me").hasRole("STUDENT")
-                        .requestMatchers("/api/students/me", "/api/grades/me", "/api/attendance/me")
+                        .requestMatchers("/api/students/me", "/api/grades/me")
                                 .hasRole("STUDENT")
+                        .requestMatchers("/api/attendance/me")
+                                .hasAnyRole("STUDENT", "TEACHER", "ADMIN")
                         .requestMatchers("/api/teachers/me").hasRole("TEACHER")
                         .requestMatchers("/api/students/of-teacher/**").hasAnyRole("ADMIN", "TEACHER")
                         .requestMatchers("/api/attendance/**", "/api/grades/**", "/api/exams/**")

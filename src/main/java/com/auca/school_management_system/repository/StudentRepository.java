@@ -15,4 +15,12 @@ public interface StudentRepository extends JpaRepository<Student, UUID> {
 
     @Query("select distinct e.student from Exam e where e.teacher.id = :teacherId")
     List<Student> findDistinctByExamTeacherId(@Param("teacherId") UUID teacherId);
+
+    @Query("""
+            select distinct s from Student s
+            join s.group g
+            join CourseOffering co on co.studentGroup.id = g.id
+            where co.teacher.id = :teacherId
+            """)
+    List<Student> findDistinctByCourseOfferingTeacherId(@Param("teacherId") UUID teacherId);
 }
