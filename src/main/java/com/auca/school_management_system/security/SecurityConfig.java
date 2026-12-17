@@ -84,7 +84,7 @@ public class SecurityConfig {
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/attendance")
                                 .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
                         .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/students/{id}")
-                                .hasAnyRole("ADMIN", "STUDENT")
+                                .hasAnyRole("ADMIN", "TEACHER", "STUDENT")
                         .requestMatchers("/api/attendance/me")
                                 .hasAnyRole("STUDENT", "TEACHER", "ADMIN")
                         .requestMatchers("/api/teachers/me").hasRole("TEACHER")
